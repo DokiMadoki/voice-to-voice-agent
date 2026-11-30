@@ -99,13 +99,13 @@ function statusTagClass(status) {
 }
 
 function setOrbState(mode, label) {
-  el.voiceOrb.className = `voice-orb state-${mode}`;
+  el.voiceOrb.className = `voice-meter state-${mode}`;
   el.voiceStateLabel.textContent = label;
 }
 
 function setOrbEnergy(rms) {
-  const scale = 1 + Math.min(0.24, rms * 1.9);
-  el.voiceOrb.style.setProperty("--orb-scale", scale.toFixed(3));
+  const level = Math.min(1, rms * 6.5);
+  el.voiceOrb.style.setProperty("--audio-level", level.toFixed(3));
 }
 
 function clearTranscriptEmptyState() {
