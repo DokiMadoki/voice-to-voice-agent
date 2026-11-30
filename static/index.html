@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Voice Support AI — Live Troubleshooting Demo</title>
+  <link rel="stylesheet" href="./styles.css?v=3" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-mark">AI</div>
+      <div>
+        <h1>Voice Support Demo</h1>
+        <p class="subtitle">Real-Time Voice-to-Voice Troubleshooting PoC</p>
+      </div>
+      <span class="pill pill-free">$0 Free Tier • Gemini Live Native Audio</span>
+    </div>
+
+    <div class="controls-bar">
+      <label class="select-group">
+        <span>Model</span>
+        <select id="modelSelect"></select>
+      </label>
+      <label class="select-group">
+        <span>Voice</span>
+        <select id="voiceSelect"></select>
+      </label>
+      <button id="keySetupBtn" class="btn btn-secondary">
+        <span id="keyDot" class="status-dot dot-warn"></span>
+        <span id="keyBtnLabel">API Key Setup</span>
+      </button>
+      <button id="resetDemoBtn" class="btn btn-ghost">Reset Demo Data</button>
+    </div>
+  </header>
+
+  <main class="dashboard-grid">
+    <!-- Left Column: Voice Orb, Call Controls & Live Transcript -->
+    <section class="panel panel-voice">
+      <div class="panel-header">
+        <h2>Live Voice Channel</h2>
+        <span id="callTimer" class="mono-badge">00:00</span>
+      </div>
+
+      <div class="orb-stage">
+        <div id="voiceOrb" class="voice-orb state-idle">
+          <div class="orb-ring"></div>
+          <div class="orb-core"></div>
+        </div>
+        <div id="voiceStateLabel" class="voice-state">Ready to connect</div>
+        <p class="voice-hint">Speak naturally — interrupt Aria mid-sentence anytime.</p>
+      </div>
+
+      <div class="call-actions">
+        <button id="startCallBtn" class="btn btn-primary btn-lg">Start Voice Call</button>
+        <button id="muteBtn" class="btn btn-secondary" disabled>Mute Mic</button>
+        <button id="endCallBtn" class="btn btn-danger" disabled>End Call</button>
+      </div>
+
+      <div class="transcript-header">
+        <h3>Live Conversation Transcript</h3>
+        <span class="hint-sm">Zero STT/TTS cascade • Direct audio stream</span>
+      </div>
+
+      <div id="transcriptFeed" class="transcript-feed">
+        <div class="empty-state">Start a voice call (or type below once connected) to talk with Aria.</div>
+      </div>
+
+      <form id="textChatForm" class="chat-input-row">
+        <input
+          id="textChatInput"
+          type="text"
+          placeholder="Optional: type a message during active call..."
+          disabled
+        />
+        <button id="sendTextBtn" type="submit" class="btn btn-secondary" disabled>Send</button>
+      </form>
+    </section>
+
+    <!-- Center Column: Customer Workspace Telemetry & Live Tool Calls -->
+    <section class="panel panel-telemetry">
+      <div class="panel-header">
+        <h2>Customer Workspace Telemetry</h2>
+        <div id="customerTabs" class="customer-tabs"></div>
+      </div>
+
+      <div id="workspaceCard" class="workspace-card"></div>
+
+      <div class="section-divider">
+        <h3>Live Tool Execution & Audit Stream</h3>
+        <span class="hint-sm">Real-time backend actions triggered by voice</span>
+      </div>
+
+      <div id="toolStream" class="tool-stream">
+        <div class="empty-state">Tool calls (CRM lookup, diagnostics, fixes) will appear here live.</div>
+      </div>
+    </section>
+
+    <!-- Right Column: Support Tickets & Demo Script Cheat Sheet -->
+    <section class="panel panel-sidebar">
+      <div class="panel-header">
+        <h2>Demo Scenarios</h2>
+        <span class="pill pill-subtle">Try Saying</span>
+      </div>
+
+      <div class="scenario-list">
+        <div class="scenario-card">
+          <div class="scenario-top">
+            <strong>1. Acme Corp — Broken SSO & Webhooks</strong>
+            <span class="tag tag-critical">CRITICAL</span>
+          </div>
+          <p>"Hi, this is Sarah from Acme Corp. Nobody on my team can log in with Okta, and our Slack webhooks stopped firing."</p>
+        </div>
+
+        <div class="scenario-card">
+          <div class="scenario-top">
+            <strong>2. Nova Labs — 429 API Throttling</strong>
+            <span class="tag tag-warn">THROTTLED</span>
+          </div>
+          <p>"Hey, I'm Marcus at Nova Labs. We're getting slammed with HTTP 429 rate limit errors and our ingestion jobs look stuck."</p>
+        </div>
+
+        <div class="scenario-card">
+          <div class="scenario-top">
+            <strong>3. Finova — Snowflake Schema Drift</strong>
+            <span class="tag tag-critical">CRITICAL</span>
+          </div>
+          <p>"Hi Aria, Alex from Finova here. Our EU Snowflake sync stalled two hours ago — can you check what broke?"</p>
+        </div>
+      </div>
+
+      <div class="section-divider">
+        <h3>Support Tickets Queue</h3>
+        <span id="ticketCount" class="mono-badge">0</span>
+      </div>
+
+      <div id="ticketList" class="ticket-list"></div>
+    </section>
+  </main>
+
+  <!-- API Key Setup Modal -->
+  <div id="keyModal" class="modal hidden" role="dialog" aria-modal="true">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h3>Free Google AI Studio API Key Setup</h3>
+        <button id="closeModalBtn" class="icon-btn" aria-label="Close">&times;</button>
+      </div>
+      <p class="modal-desc">
+        Create a free API key at
+        <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener noreferrer">aistudio.google.com/apikey</a>
+        on a default project with <strong>no billing linked</strong> so usage remains <strong>$0</strong>.
+      </p>
+      <label class="field-label" for="apiKeyInput">GEMINI_API_KEY</label>
+      <input id="apiKeyInput" type="password" placeholder="AIzaSy..." autocomplete="off" />
+      <label class="checkbox-row">
+        <input id="saveEnvCheckbox" type="checkbox" checked />
+        <span>Remember key in this browser / local <code>.env</code></span>
+      </label>
+      <p class="modal-hint">
+        Sharing via GitHub Pages? Paste your key and click <strong>Copy Boss Invite Link</strong> — the
+        <code>#key=...</code> fragment stays purely in the browser and is never sent to GitHub servers.
+      </p>
+      <div id="keyErrorMsg" class="error-banner hidden"></div>
+      <div id="keySuccessMsg" class="success-banner hidden"></div>
+      <div class="modal-actions">
+        <button id="cancelModalBtn" class="btn btn-ghost">Cancel</button>
+        <button id="copyInviteBtn" class="btn btn-secondary">Copy Boss Invite Link</button>
+        <button id="saveKeyBtn" class="btn btn-primary">Save & Discover Live Models</button>
+      </div>
+    </div>
+  </div>
+
+  <script type="module" src="./app.js?v=3"></script>
+</body>
+</html>
